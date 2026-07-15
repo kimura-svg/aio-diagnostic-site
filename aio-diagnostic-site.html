@@ -518,6 +518,13 @@
     return trimmed.length; // 日本語文字数ベースでカウント
   }
 
+  function extractBodyText(doc){
+    if(!doc.body) return '';
+    const clone = doc.body.cloneNode(true);
+    clone.querySelectorAll('script, style, noscript, template, iframe, svg').forEach(el=>el.remove());
+    return clone.textContent || '';
+  }
+
   function scoreStructure(doc){
     const notes = []; let score = 0;
     const ld = doc.querySelectorAll('script[type="application/ld+json"]');
@@ -802,7 +809,7 @@
   }
 
   function scorePage(doc, pageUrl){
-    const bodyText = doc.body ? doc.body.textContent : '';
+    const bodyText = extractBodyText(doc);
     return {
       structure: scoreStructure(doc),
       eeat: scoreEEAT(doc, bodyText, pageUrl),
